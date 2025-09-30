@@ -1,0 +1,1 @@
+[{"model": "patterns_app.commitstatus", "pk": 1, "fields": {"name": "Отклонен", "code": "decline"}}, {"model": "patterns_app.commitstatus", "pk": 2, "fields": {"name": "Одобрен", "code": "approve"}}, {"model": "patterns_app.commitstatus", "pk": 3, "fields": {"name": "В ожидании", "code": "wait"}}]

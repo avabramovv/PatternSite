@@ -1,0 +1,47 @@
+{% load code_extras %}
+
+<div class="card bg-base-100 shadow-sm">
+  <figure>
+    <img
+      class="w-full h-50 object-cover"
+      src="{{ pattern.catalog_img_link }}"
+      alt="CardImage" />
+  </figure>
+  <div class="card-body">
+    <h2 class="card-title">
+        <a href="{% url 'pattern_view' pattern.id %}" class="link link-hover">
+          {{ pattern.name }}
+        </a>
+      {% if pattern.category %}
+        <a class="badge {{ pattern.category.name|category_badge_class }}"
+          href="{% url 'patterns_list' %}?category={{ pattern.category.id }}">
+          {{ pattern.category.name }}
+        </a>
+      {% else %}
+        <span class="badge badge-ghost text-base-content/60">Без категории</span>
+      {% endif %}
+    </h2>
+    {% if pattern.about_catalog_page %}
+      <div class="overflow-hidden">
+        <p
+            class="text-sm leading-5 opacity-80 mt-1
+                break-words [overflow-wrap:anywhere]
+                line-clamp-3">
+            {{ pattern.about_catalog_page|striptags|safe }}
+        </p>
+      </div>
+    {% endif %}
+    <div class="card-actions justify-end">
+      {% for tag in pattern.tag.all %}
+        <a
+          href="?tags={{ tag.id }}{% if category_id %}&category={{ category_id }}{% endif %}"
+          class="badge badge-outline badge-sm"
+        >
+          {{ tag.name }}
+        </a>
+      {% empty %}
+        <span class="text-xs opacity-50">Без тегов</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html data-theme="light" lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <title>{% block title %}Сайт по паттернам{% endblock %}</title>
+    {% load static %}
+    <link href="{% static 'css/output.css' %}" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.5.0/themes/prism.min.css"/>
+    <style>
+        #pattern-about, #pattern-purpose, #pattern-links, #pattern-adv, #pattern-dis,
+        #pattern-about p, #pattern-purpose p, #pattern-links p, #pattern-adv p, #pattern-dis p,
+        #pattern-about li, #pattern-purpose li, #pattern-links li, #pattern-adv li, #pattern-dis li,
+        #pattern-about h1, #pattern-purpose h1, #pattern-links h1, #pattern-adv h1, #pattern-dis h1,
+        #pattern-about h2, #pattern-purpose h2, #pattern-links h2, #pattern-adv h2, #pattern-dis h2,
+        #pattern-about h3, #pattern-purpose h3, #pattern-links h3, #pattern-adv h3, #pattern-dis h3{
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        #pattern-about pre, #pattern-purpose pre, #pattern-links pre, #pattern-adv pre, #pattern-dis pre{
+            white-space: pre;           
+            overflow: auto;             
+        }
+
+    </style>
+
+</head>
+<body class="">
+    <div class="navbar bg-base-100 shadow-sm">
+        <div class="flex-1">
+            <a href="{% url 'patterns_list' %}" class="btn btn-ghost text-xl">Сайт по паттернам проектирования</a>
+        </div>
+        <div class="flex-gap-2">
+            {% if user.is_authenticated %}
+                <a href="{% url 'admin:index' %}" class="font-medium mb-2">{{ user.username }}</a>
+            {% endif %}
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
+                    <div class="w-10 rounded-full">
+                    <img
+                        alt="user-logo"
+                        src="https://subtle-lamington-7b93c6.netlify.app/user_logo.png"/>
+                    </div>
+                </div>
+                <ul
+                    tabindex="0"
+                    class="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow">
+                    {% if user.is_authenticated %}
+                        <li>
+                            <a href="{% url 'admin:index' %}" class="justify-between">
+                                Профиль
+                            </a>
+                        </li>
+                        <li><a href="{% url 'logout' %}">Выйти</a></li>
+                    {% else %}
+                        <li><a href="{% url 'admin:login' %}">Войти</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="p-6">
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+</html>

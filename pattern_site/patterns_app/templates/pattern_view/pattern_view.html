@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}{{ pattern.name }}{% endblock %}
+
+{% load code_extras %}
+
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.17.1/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.17.1/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>
+  Prism.plugins.autoloader.languages_path =
+    'https://cdnjs.cloudflare.com/ajax/libs/prism/1.17.1/components/';
+</script>
+
+<div class="mx-auto px-4 space-y-6 lg:flex lg:items-start lg:gap-8
+            max-w-3xl sm:max-w-4xl lg:max-w-6xl xl:max-w-7xl 2xl:max-w-[65rem]">
+  <div class="flex-1 min-w-0 space-y-6">
+    <!-- Категория -->
+    <div>
+      {% if pattern.category %}
+        <a class="badge {{ pattern.category.name|category_badge_class }}"
+          href="{% url 'patterns_list' %}?category={{ pattern.category.id }}">
+          {{ pattern.category.name }}
+        </a>
+      {% else %}
+        <span class="badge badge-ghost text-base-content/60">Без категории</span>
+      {% endif %}
+    </div>
+    <!-- Блок: Название + краткое описание -->
+    <div class="card bg-base-100 border border-base-300 shadow">
+      <div class="card-body">
+        <h1 class="card-title text-2xl font-bold">{{ pattern.name }}</h1>
+        {% if pattern.about_catalog_page %}
+          <div id="pattern-about" class="prose max-w-none">
+            {{ pattern.about_catalog_page|safe }}
+          </div>
+        {% else %}
+          <p class="text-base-content/60">Краткое описание отсутствует.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Похожие паттерны -->
+    <div class="card bg-base-100 border border-base-300 shadow">
+      <div class="card-body">
+        <h2 class="card-title font-bold flex items-center gap-3">
+          <span class="inline-flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3"  y="3"  width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3"  width="7" height="7" rx="1"></rect>
+              <rect x="3"  y="14" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </span>
+          <span>Похожие паттерны</span>
+        </h2>
+          {% if similar_patterns %}
+            <ul class="list rounded-box shadow-md">
+              {% for sim_pattern in similar_patterns %}
+                <li class="list-row p-3 hover:bg-base-300">
+                  <a class="" href="{% url 'pattern_view' sim_pattern.id %}">
+                    {{ sim_pattern.name }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-base-content/60">Нет похожих паттернов.</p>
+          {% endif %}
+      </div>
+    </div>
+
+    <!-- Теги -->
+    <div class="card bg-base-100 border border-base-300 shadow">
+      <div class="card-body">
+        <h2 class="card-title font-bold flex items-center gap-3">
+          <span class="inline-flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 5 20 20" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3 8h9l7 7-9 9-7-7V8z"></path>
+              <circle cx="9" cy="11" r="1.5"></circle>
+            </svg>
+          </span>
+          <span>Теги</span>
+        </h2>
+          {% if tags_qs %}
+            <div class="flex flex-wrap gap-2">
+              {% for tag in tags_qs %}
+                <a class="btn btn-sm" href="{% url 'patterns_list' %}?tags={{ tag.id }}">
+                  {{ tag.name }}
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-base-content/60">Теги отсутствуют.</p>
+          {% endif %}
+      </div>
+    </div>
+
+    <!-- Описание -->
+    <div class="card bg-base-100 border border-base-300 shadow">
+      <div class="card-body">
+        <h2 class="card-title font-bold flex items-center gap-3">
+          <span class="inline-flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+              <path stroke-linecap="round" d="M8 8h8M8 12h8M8 16h5"></path>
+            </svg>
+          </span>
+          <span>Описание</span>
+        </h2>
+        {% if pattern.purpose %}
+          <div id="pattern-purpose" class="prose max-w-none">
+            {{ pattern.purpose|safe }}
+          </div>
+        {% else %}
+          <p class="text-base-content/60">Описание отсутствует.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Примеры реализации -->
+    {% include "pattern_view/real_example_card.html" with real_examples=real_examples %}
+    <!-- <style>
+      /* внутри нашего блока кода не переносим строки */
+      [data-code] pre {
+        white-space: pre !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        max-width: 100%;
+      }
+      [data-code] code { white-space: inherit !important; }
+    </style> -->
+
+    <!-- Ссылки на примеры -->
+    <div class="card bg-base-100 border border-base-300 shadow">
+      <div class="card-body">
+        <h2 class="card-title font-bold flex items-center gap-3">
+          <span class="inline-flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="8" width="13" height="13" rx="2"></rect>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7M21 3l-9 9"></path>
+            </svg>
+          </span>
+          <span>Ссылки на примеры</span>
+        </h2>
+        {% if pattern.links %}
+          <div id="pattern-links" class="prose max-w-none">
+            {{ pattern.links|safe }}
+          </div>
+        {% else %}
+          <p class="text-base-content/60">Ссылки отсутствуют.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% include "pattern_view/adv_dis_card.html" with pattern=pattern advantages=advantages disadvantages=disadvantages %}
+
+    <a class="btn btn-primary btn-sm" href="{% url 'patterns_list' %}" style="margin-left:8px;">
+        ← Назад к списку паттернов
+    </a>
+    
+  </div>
+
+<aside class="hidden lg:block lg:sticky lg:top-24 lg:self-start lg:w-56">
+  <a href="{% url 'admin:patterns_app_pattern_change' pattern.id %}"
+     class="btn btn-outline btn-error btn-md w-full mt-2">
+    Предложить изменения
+  </a>
+</aside>
+
+</div>
+{% endblock %}

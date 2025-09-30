@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Список паттернов{% endblock %}
+
+{% block content %}
+<div class="flex gap-6 p-4">
+  
+  <!-- SIDEBAR -->
+  <aside class="w-64 bg-base-200 p-4 rounded-lg shadow border border-base-300">
+    <form method="get" id="filtersForm" class="space-y-6">
+      <!-- Поиск -->
+      <div>
+        <h2 class="font-medium mb-2">Поиск</h2>
+        <label class="input">
+          <svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none" stroke="currentColor">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </g>
+          </svg>
+          <input type="search" name="q" class="grow" placeholder="Поиск" value="{{ q|default:'' }}">
+        </label>
+      </div>
+
+      <!-- Категории -->
+      <div>
+        <label for="category" class="block font-medium mb-2">Категория</label>
+        <select name="category" id="category"
+                class="select select-bordered w-full">
+          <option value="">Все категории</option>
+          {% for category in categories %}
+            <option value="{{ category.id }}"
+                {% if category_id|stringformat:'s' == category.id|stringformat:'s' %}selected{% endif %}>
+                {{ category.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Теги -->
+      <div>
+        <h2 class="font-medium mb-2">Теги</h2>
+        <div class="flex flex-wrap gap-2">
+          {% for tag in tags %}
+            <input
+              type="checkbox"
+              class="btn btn-sm"
+              name="tags"
+              value="{{ tag.id }}"
+              aria-label="{{ tag.name }}"
+              {% if tag_ids and tag.id|stringformat:'s' in tag_ids %}checked{% endif %}
+            />
+          {% empty %}
+            <span class="text-base-content/60">Тегов нет</span>
+          {% endfor %}
+        </div>
+        <div class="mt-3">
+          <button type="reset" id="resetTags" class="btn btn-sm btn-outline">Сбросить</button>
+        </div>
+      </div>
+    </form>
+  </aside>
+
+  <!-- СПИСОК ПАТТЕРНОВ -->
+  <div class="flex-1 ">
+    <h2 class="text-xl font-semibold mb-4">Паттерны проектирования</h2>
+    <ul class="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(22rem,1fr))]">
+      {% for pattern in patterns %}
+        {% include "pattern_card.html" with pattern=pattern category_id=category_id %}
+      {% empty %}
+        <li class="p-3 text-base-content/60 list-row">Нет данных</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById("filtersForm");
+
+  form.addEventListener("change", function () {
+    this.submit();
+  });
+
+  const searchInput = form.querySelector('input[name="q"]');
+  let t;
+  searchInput.addEventListener('input', function () {
+    clearTimeout(t);
+    t = setTimeout(() => form.submit(), 600);
+  });
+
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      this.value = '';
+      form.submit();
+    }
+  });
+
+  document.getElementById("resetTags").addEventListener("click", function () {
+    form.querySelectorAll("input[name='tags']").forEach(cb => cb.checked = false);
+    form.submit();
+  });
+</script>
+{% endblock %}

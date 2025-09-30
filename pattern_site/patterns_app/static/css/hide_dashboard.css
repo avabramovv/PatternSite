@@ -1,0 +1,4 @@
+aside .menu a[href$="/admin/"],
+aside .menu a[href$="/admin"] {
+  display: none !important;
+}

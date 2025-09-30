@@ -1,0 +1,99 @@
+{% load code_extras %}
+
+<!-- Примеры реализации -->
+<div class="card bg-base-100 border border-base-300 shadow">
+  <div class="card-body">
+    <h2 class="card-title font-bold">
+      Примеры реализации
+      <span class="badge badge-outline">
+        {% if real_examples %}{{ real_examples|length }}{% else %}0{% endif %}
+      </span>
+    </h2>
+
+    {% if real_examples %}
+      <!-- Стек карточек в одну колонку -->
+      <div class="space-y-6">
+        {% for ex in real_examples %}
+          <article class="card bg-base-100 border border-base-300 shadow w-full min-w-0">
+            <div class="card-body p-4 sm:p-5 min-w-0">
+              <!-- Заголовок + описание -->
+              <div class="flex items-start gap-3">
+                <span class="inline-flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 18l6-6-6-6M8 6L2 12l6 6"/>
+                  </svg>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <h3 class="prose max-w-none font-semibold truncate">{{ ex.name }}</h3>
+                  {% if ex.about %}
+                    <div id="pattern-real_about" class="prose max-w-none">
+                      {{ ex.about |safe }}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              {% if ex.source_code %}
+                <!-- Кнопка + код (скрыт по умолчанию) -->
+                <div class="mt-4" flex items-center gap-3>
+                  <button type="button"
+                          class="btn btn-sm btn-outline"
+                          data-toggle-code
+                          aria-expanded="false">
+                    <span data-label-show>Показать код</span>
+                    <span data-label-hide class="hidden">Скрыть код</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M6 9l6 6 6-6"/>
+                    </svg>
+                  </button>
+
+                  {% with ex.source_code|extract_language_class as lang %}
+                    <span class="badge {{ lang|language_badge_class }} font-medium px-3">
+                      {{ lang|language_display }}
+                    </span>
+                  {% endwith %}
+
+                  <div class="mt-3 rounded-lg border border-base-300 bg-base-200/50 p-3 w-full max-w-full overflow-x-auto hidden"
+                       data-code>
+                    {{ ex.source_code|safe }}
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert bg-base-200/60 border border-base-300">
+        <span class="text-base-content/70">Пока нет ни одного примера реализации.</span>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-toggle-code]');
+    if (!btn) return;
+
+    const article = btn.closest('article');
+    const codeWrap = article?.querySelector('[data-code]');
+    if (!codeWrap) return;
+
+    const isHidden = codeWrap.classList.toggle('hidden');
+    btn.setAttribute('aria-expanded', String(!isHidden));
+
+    const show = btn.querySelector('[data-label-show]');
+    const hide = btn.querySelector('[data-label-hide]');
+    if (show && hide) {
+      show.classList.toggle('hidden', !isHidden);
+      hide.classList.toggle('hidden', isHidden);
+    }
+
+    btn.classList.toggle('btn-outline', isHidden);
+    btn.classList.toggle('btn-active', !isHidden);
+  });
+</script>
+
+
+

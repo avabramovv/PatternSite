@@ -1,0 +1,183 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+  <style>
+    .cmp-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .cmp-card { background:#fff; border:1px solid #e5e7eb; border-radius:10px; padding:16px; }
+    .cmp-title { font-size:1.1rem; font-weight:600; margin:0 0 8px; }
+    .cmp-col { min-width:0; }
+
+    /* делаем поля не кликабельными (read-only) */
+    .cmp-readonly .select2-container { pointer-events: none; opacity: .9; }
+    .cmp-readonly input, .cmp-readonly textarea, .cmp-readonly select {
+      pointer-events: none; background: #f3f4f6;
+    }
+
+    pre, code { white-space: pre-wrap; word-break: break-word; }
+
+    li.list-row p {
+      display: inline;
+      margin: 0;
+    }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      if (window.tinymce) {
+        tinymce.init({
+          selector: "textarea",
+          menubar: false,
+          readonly: true,
+          toolbar: true,
+          height: 400,
+        });
+      }
+    });
+  </script>
+{% endblock %}
+
+{% block content %}
+  {% if not obj1 %}
+    <p>У коммита нет ссылки на оригинал (commit_to пустой).</p>
+    <p>
+      <a class="btn btn-primary btn-sm" href="{% url 'admin:patterns_app_patterncommit_changelist' %}">
+        ← Назад к списку коммитов
+      </a>
+    </p>
+  {% else %}
+
+    {{ media }}
+
+    {# 1. Основные поля #}
+    <div class="cmp-grid cmp-readonly">
+      <div class="cmp-col">
+        <div class="cmp-card">
+          <div class="cmp-title">Оригинал</div>
+          <form><b>{{ form_orig.as_p }}</b></form>
+        </div>
+      </div>
+
+      <div class="cmp-col">
+        <div class="cmp-card">
+          <div class="cmp-title">Коммит</div>
+          <form><b>{{ form_commit.as_p }}</b></form>
+        </div>
+      </div>
+    </div>
+
+    {# 2. Advantages #}
+    <div class="cmp-grid" style="margin-top:16px;">
+      <div class="cmp-col">
+        <div class="cmp-card">
+          <div class="cmp-title">Плюсы</div>
+          {% if orig_adv %}
+            <ol class="list-decimal list-inside space-y-1">
+              {% for a in orig_adv %}
+                <li class="list-row">{{ a.about|safe }}</li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="text-base-content/60">Нет данных</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="cmp-col">
+        <div class="cmp-card">
+          <div class="cmp-title">Плюсы</div>
+          {% if commit_adv %}
+            <ol class="list-decimal list-inside space-y-1">
+              {% for a in commit_adv %}
+                <li class="list-row">{{ a.about|safe }}</li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="text-base-content/60">Нет данных</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# 3. Disadvantages #}
+    <div class="cmp-grid" style="margin-top:16px;">
+      <div class="cmp-col">
+        <div class="cmp-card">
+          <div class="cmp-title">Минусы</div>
+          {% if orig_dis %}
+            <ol class="list-decimal list-inside space-y-1">
+              {% for d in orig_dis %}
+                <li class="list-row">{{ d.about|safe }}</li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="text-base-content/60">Нет данных</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="cmp-col">
+        <div class="cmp-card">
+          <div class="cmp-title">Минусы</div>
+          {% if commit_dis %}
+            <ol class="list-decimal list-inside space-y-1">
+              {% for d in commit_dis %}
+                <li class="list-row">{{ d.about|safe }}</li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="text-base-content/60">Нет данных</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# 4. Real examples #}
+    <div class="cmp-grid" style="margin-top:16px;">
+      <div class="cmp-col">
+        <div class="cmp-card">
+          <div class="cmp-title">Примеры кода</div>
+          {% if orig_real_forms %}
+            <div class="cmp-readonly">
+              {% for form in orig_real_forms %}
+                <div class="mb-4 border border-base-200 rounded p-3">
+                  <form>{{ form.as_p }}</form>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-base-content/60">Нет данных</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="cmp-col">
+        <div class="cmp-card">
+          <div class="cmp-title">Примеры кода</div>
+          {% if commit_real_forms %}
+            <div class="cmp-readonly">
+              {% for form in commit_real_forms %}
+                <div class="mb-4 border border-base-200 rounded p-3">
+                  <form>{{ form.as_p }}</form>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-base-content/60">Нет данных</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <form method="post" style="margin-top:16px;">
+      {% csrf_token %}
+      {% if not is_student %}
+        <button type="submit" name="approve" class="btn btn-primary btn-sm">✅ Одобрить</button>
+        <button type="submit" name="reject" class="btn btn-ghost btn-sm">❌ Отклонить</button>
+      {% endif %}
+      <a class="btn btn-primary btn-sm" href="{% url 'admin:patterns_app_patterncommit_changelist' %}" style="margin-left:8px;">
+        ← Назад к списку коммитов
+      </a>
+    </form>
+
+  {% endif %}
+{% endblock %}

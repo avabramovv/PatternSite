@@ -1,0 +1,87 @@
+<!-- Плюсы и минусы -->
+<div class="card bg-base-100 border border-base-300 shadow">
+    <div class="card-body">
+    <h2 class="card-title font-bold">Преимущества и недостатки</h2>
+
+    {% if pattern.about_ad_dis %}
+        <div id="pattern-about_ad_dis" class="prose max-w-none mb-4">
+        {{ pattern.about_ad_dis|safe }}
+        </div>
+    {% endif %}
+
+    <!-- Две колонки -->
+    <div class="grid gap-4 md:gap-6 md:grid-cols-2">
+        
+        <!-- Плюсы -->
+        <section class="rounded-xl border border-base-300">
+        <header class="flex items-center justify-between px-4 py-3 border-b border-base-300">
+            <div class="flex items-center gap-2">
+            <span class="inline-flex size-8 items-center justify-center rounded-full bg-success/15 text-success">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/>
+                </svg>
+            </span>
+            <h3 class="prose max-w-none font-semibold">Плюсы</h3>
+            </div>
+            <span class="badge badge-success badge-outline">
+            {% if advantages %}{{ advantages|length }}{% else %}0{% endif %}
+            </span>
+        </header>
+
+        <div class="p-4">
+            {% if advantages %}
+            <ol class="prose max-w-none list-decimal ps-5 space-y-2 marker:font-semibold">
+                {% for advantage in advantages %}
+                <li class="leading-relaxed">
+                    <div id="pattern-adv" class="prose max-w-none">
+                        {{ advantage.about|safe }}
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <div class="alert alert-success/10 bg-success/5 text-success">
+                <span class="text-base-content/60">Плюсы отсутствуют.</span>
+            </div>
+            {% endif %}
+        </div>
+        </section>
+
+        <!-- Минусы -->
+        <section class="rounded-xl border border-base-300">
+        <header class="flex items-center justify-between px-4 py-3 border-b border-base-300">
+            <div class="flex items-center gap-2">
+            <span class="inline-flex size-8 items-center justify-center rounded-full bg-error/15 text-error">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/>
+                </svg>
+            </span>
+            <h3 class="prose max-w-none font-semibold">Минусы</h3>
+            </div>
+            <span class="badge badge-error badge-outline">
+            {% if disadvantages %}{{ disadvantages|length }}{% else %}0{% endif %}
+            </span>
+        </header>
+
+        <div class="p-4">
+            {% if disadvantages %}
+            <ol class="prose max-w-none list-decimal ps-5 space-y-2 marker:font-semibold">
+                {% for disadvantage in disadvantages %}
+                <li class="leading-relaxed">
+                    <div id="pattern-dis" class="prose max-w-none">
+                        {{ disadvantage.about|safe }}
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <div class="alert alert-error/10 bg-error/5 text-error">
+                <span class="text-base-content/60">Минусы отсутствуют.</span>
+            </div>
+            {% endif %}
+        </div>
+        </section>
+
+    </div>
+    </div>
+</div>
